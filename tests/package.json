@@ -1,0 +1,13 @@
+{
+  "name": "xraykeeper-site-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "facts": "node --test facts.test.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
+}
