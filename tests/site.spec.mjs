@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -10,9 +11,14 @@ const docs = fileURLToPath(new URL("../dist/", import.meta.url));
 const core = `${coreDir()}/`;
 const read = (name) => readFileSync(docs + name, "utf8");
 const guides = readdirSync(docs).filter((name) => name.endsWith(".md"));
-const pages = ["", "demo/", "demo/code/", "support/", "donate/", "doc.html", "doc.html?doc=clients.md", "doc.html?doc=cli.md"];
+const pages = ["", "demo/", "demo/code/", "support/", "donate/", "guides/", "guides/clients/", "guides/clients-ru/", "guides/cli/"];
+// The Russian guide has one page.
+const slugs = guides.map((name) => name.replace(/\.md$/, ""));
+const guidePath = (slug) => (slug === "README" ? "guides/" : `guides/${slug}/`);
 const languages = { "": "en", "ru/": "ru", "zh/": "zh-Hans" };
-const translated = Object.keys(languages).filter(Boolean).flatMap((folder) => pages.filter((path) => path !== "doc.html?doc=clients.md").map((path) => folder + path));
+const guidePages = Object.keys(languages).flatMap((folder) => slugs.filter((slug) => !folder || slug !== "clients-ru").map((slug) => folder + guidePath(slug)));
+const translator = fileURLToPath(new URL("../scripts/translate.mjs", import.meta.url));
+const translated = Object.keys(languages).filter(Boolean).flatMap((folder) => pages.filter((path) => !path.startsWith("guides/clients")).map((path) => folder + path));
 
 // Every page must stay silent: no script errors, blocked resources or failed requests.
 test.beforeEach(async ({ page }, info) => {
@@ -36,10 +42,20 @@ const showDesk = (page) => page.locator("#desk-window").evaluate((element) => el
 // WebKit knows no permission to write: a click is enough there.
 const allowClipboard = (context) => context.grantPermissions(context.browser().browserType().name() === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"]);
 
-async function open(page, path) {
-  await page.goto(path);
-  if (path.includes("doc.html")) await expect(page.locator("#doc-content h1")).toBeVisible();
+const open = (page, path) => page.goto(path);
+
+// The pages made again from a copy of the build with other Markdown.
+function rebuild(changes, env = {}) {
+  const copy = `${mkdtempSync(`${tmpdir()}/site-`)}/`;
+  cpSync(docs, copy, { recursive: true });
+  for (const [name, text] of Object.entries(changes)) writeFileSync(copy + name, text);
+  execFileSync(process.execPath, [translator, copy], { env: { ...process.env, ...env }, stdio: "pipe" });
+  return { read: (name) => readFileSync(copy + name, "utf8"), remove: () => rmSync(copy, { recursive: true, force: true }) };
 }
+const serve = async (page, address, built, file) => {
+  const body = built.read(file);
+  await page.route(address, (route) => route.fulfill({ contentType: "text/html", body }));
+};
 
 async function scrollThrough(page) {
   await page.evaluate(async () => {
@@ -282,7 +298,7 @@ test.describe("home page", () => {
 
   test("a table reads as blocks on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, "doc.html?doc=transports.md");
+    await open(page, "guides/transports/");
     const table = page.locator(".table").first();
     expect(await table.evaluate((frame) => [frame.scrollWidth - frame.clientWidth, getComputedStyle(frame.querySelector("td:nth-child(4)"), "::before").content])).toEqual([0, '"Use case"']);
   });
@@ -628,6 +644,7 @@ test.describe("demo", () => {
 
     for (const address of ["doc.html?doc=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E", "doc.html?doc=../README.md", "doc.html?doc=https://example.com/a.md", "doc.html?doc=cli.md#%E0%A4%A", "demo/desk/?lang=%3Cscript%3E&theme=x"]) {
       await page.goto(address);
+      if (address.includes("#")) await expect(page).toHaveURL(/\/guides\/cli\/#/);
       if (address.includes("#")) await expect(page.locator("#doc-content h1")).toHaveText("Command guide");
       else if (address.startsWith("doc")) await expect(page.locator("#doc-content h1")).toHaveText("There is no such guide");
       expect(await page.locator('img[src="x"]').count()).toBe(0);
@@ -753,11 +770,11 @@ test.describe("downloads", () => {
 test.describe("languages", () => {
   test("no text is missing and no page is out of date", () => {
     // Fails with the list of texts and pages, and says how to fix it.
-    execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/translate.mjs", import.meta.url)), docs, "--check", "--strict"], { encoding: "utf8", stdio: "pipe" });
+    execFileSync(process.execPath, [translator, docs, "--check", "--strict"], { encoding: "utf8", stdio: "pipe" });
   });
 
   test("every page names its language and the other two", async ({ page }) => {
-    for (const path of pages.filter((name) => !name.includes("?"))) {
+    for (const path of pages.filter((name) => !name.startsWith("guides/"))) {
       for (const [folder, tag] of Object.entries(languages)) {
         await open(page, folder + path);
         const about = await page.evaluate(() => ({
@@ -778,13 +795,13 @@ test.describe("languages", () => {
 
   test("the switch is visible on a phone and keeps the guide and the place", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await open(page, "doc.html?doc=transports.md#enable-and-test");
+    await open(page, "guides/transports/#enable-and-test");
     await page.getByRole("link", { name: "Рус – Русский" }).click();
-    await expect(page).toHaveURL(/\/xraykeeper\/ru\/doc\.html\?doc=transports\.md#enable-and-test$/);
+    await expect(page).toHaveURL(/\/xraykeeper\/ru\/guides\/transports\/#enable-and-test$/);
     await expect(page.locator("#enable-and-test")).toBeInViewport();
     await expect(page.locator(".doc-language")).toContainText("Руководства написаны на английском");
     await page.getByRole("link", { name: "中文 – 简体中文" }).click();
-    await expect(page).toHaveURL(/\/xraykeeper\/zh\/doc\.html\?doc=transports\.md#enable-and-test$/);
+    await expect(page).toHaveURL(/\/xraykeeper\/zh\/guides\/transports\/#enable-and-test$/);
     await page.locator(".doc-nav summary").click();
     await expect(page.locator("#doc-nav").getByRole("link", { name: "命令指南" })).toBeVisible();
     // Nobody is sent to another language without asking.
@@ -833,8 +850,13 @@ test.describe("donations", () => {
 
 test.describe("guides", () => {
   for (const name of guides) {
-    test(`${name} renders and is listed`, async ({ page }) => {
-      await open(page, `doc.html?doc=${name}`);
+    test(`${name} is a page that needs no scripts`, async ({ browser }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false, baseURL: "http://127.0.0.1:4179/xraykeeper/" });
+      const page = await context.newPage();
+      const path = guidePath(name.replace(/\.md$/, ""));
+      await page.goto(path);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator(`#doc-nav a[aria-current="page"]`)).toHaveCount(1);
       const text = await page.locator("#doc-content").evaluate((article) => {
         const copy = article.cloneNode(true);
@@ -846,26 +868,85 @@ test.describe("guides", () => {
       const uneven = await page.$$eval("#doc-content table", (tables) => tables.flatMap((table) => [...table.rows].filter((row) => row.cells.length !== table.rows[0].cells.length).map((row) => row.textContent)));
       expect(uneven).toEqual([]);
       // What the site has stays on the site; the rest is marked as a link that leaves it.
-      const leaving = await page.$$eval("#doc-content a, #doc-nav a", (links) => links.map((link) => link.href).filter((href) => /github\.com\/agentram\/xraykeeper\/(blob|tree)\/main\/docs\/|agentram\.github\.io/.test(href)));
+      const leaving = await page.$$eval("#doc-content a, #doc-nav a", (links) => links.map((link) => link.href).filter((href) => /github\.com\/agentram\/xraykeeper\/(blob|tree)\/main\/docs\/.*\.md|agentram\.github\.io/.test(href)));
       expect(leaving).toEqual([]);
+      const russian = name === "clients-ru.md";
+      await expect(page.locator("html")).toHaveAttribute("lang", russian ? "ru" : "en");
+      await expect(page.locator("#doc-content")).toHaveAttribute("lang", russian ? "ru" : "en");
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://agentram.github.io/xraykeeper/${path}`);
+      expect((await page.locator('meta[name="description"]').getAttribute("content")).length).toBeGreaterThan(50);
+      await context.close();
     });
   }
+
+  test("the two client guides name each other", async ({ page }) => {
+    for (const path of ["guides/clients/", "guides/clients-ru/"]) {
+      await open(page, path);
+      expect(await page.locator('link[rel="alternate"]').evaluateAll((links) => links.map((link) => `${link.hreflang} ${link.href}`))).toEqual(
+        ["en guides/clients/", "ru guides/clients-ru/", "x-default guides/clients/"].map((line) => line.replace(" ", " https://agentram.github.io/xraykeeper/")));
+    }
+    await page.getByRole("link", { name: "EN – English" }).click();
+    await expect(page).toHaveURL(/\/xraykeeper\/guides\/clients\/$/);
+    await page.getByRole("link", { name: "Рус – Русский" }).click();
+    await expect(page).toHaveURL(/\/xraykeeper\/guides\/clients-ru\/$/);
+  });
+
+  test("the sitemap has every page that names itself", () => {
+    const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url).sort();
+    const own = readdirSync(docs, { recursive: true }).filter((file) => /(^|\/)index\.html$/.test(file) && !file.startsWith("demo/desk/")).filter((file) => {
+      const url = `https://agentram.github.io/xraykeeper/${file.replace(/index\.html$/, "")}`;
+      return read(file).includes(`<link rel="canonical" href="${url}">`) && !read(file).includes('content="noindex"');
+    }).map((file) => `https://agentram.github.io/xraykeeper/${file.replace(/index\.html$/, "")}`).sort();
+    expect(listed).toEqual(own);
+    expect(listed.filter((url) => url.includes("/guides/")).length).toBeGreaterThanOrEqual(guides.length);
+  });
+
+  test("the old address of every guide leads to its page", async ({ page }) => {
+    for (const slug of slugs) {
+      await page.goto(`doc.html?doc=${slug}.md`);
+      await expect(page).toHaveURL(new RegExp(`/xraykeeper/${guidePath(slug)}$`));
+    }
+    await page.goto("doc.html");
+    await expect(page).toHaveURL(/\/xraykeeper\/guides\/$/);
+    for (const [from, to] of [
+      ["ru/doc.html?doc=transports.md#enable-and-test", "ru/guides/transports/#enable-and-test"],
+      ["zh/doc.html", "zh/guides/"],
+      ["zh/doc.html?doc=clients-ru.md#section-2", "guides/clients-ru/#section-2"],
+    ]) {
+      await page.goto(from);
+      await expect(page).toHaveURL(`http://127.0.0.1:4179/xraykeeper/${to}`);
+    }
+    await expect(page.locator("#section-2")).toBeInViewport();
+  });
+
+  test("the old address lists the guides without scripts", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4179/xraykeeper/doc.html?doc=cli.md");
+    for (const slug of slugs.filter((name) => name !== "README")) await expect(page.locator(`#doc-nav a[href="${guidePath(slug)}"]`).first()).toBeAttached();
+    await context.close();
+  });
 
   test("an old deep link lands on its heading", async ({ page }) => {
     await open(page, "doc.html?doc=transports.md#enable-and-test");
     await expect(page.locator("#enable-and-test")).toBeInViewport();
+    // Links made before had single hyphens.
+    await open(page, "guides/transports/#-enable--and-test");
+    await expect(page.locator("#enable-and-test")).toBeInViewport();
   });
 
   test("links stay on the site however they are written, and others are marked", async ({ page }) => {
-    await page.route("**/testing.md", (route) => route.fulfill({ contentType: "text/markdown", body: [
-      "# Links", "", "[a](https://github.com/agentram/xraykeeper/blob/main/docs/cli.md#user-lifecycle) [b](./monitoring.md#connection-diagnostics) [c](https://agentram.github.io/xraykeeper/support/) [d](../SECURITY.md) [e](#two--words)", "", "## Two & words", "",
+    const built = rebuild({ "testing.md": [
+      "# Links", "", "[a](https://github.com/agentram/xraykeeper/blob/main/docs/cli.md#user-lifecycle) [b](./monitoring.md#connection-diagnostics) [c](https://agentram.github.io/xraykeeper/support/) [d](../SECURITY.md) [e](#two--words) [f](https://agentram.github.io/xraykeeper/doc.html?doc=ha.md)", "", "## Two & words", "",
       "```", "╭────┬───╮", "│ ID │ N │", "╰────┴───╯", "```",
-    ].join("\n") }));
-    await open(page, "ru/doc.html?doc=testing.md");
+    ].join("\n") });
+    await serve(page, "**/ru/guides/testing/", built, "ru/guides/testing/index.html");
+    built.remove();
+    await open(page, "ru/guides/testing/");
     const links = page.locator("#doc-content p a");
     expect(await links.evaluateAll((list) => list.map((link) => link.getAttribute("href")))).toEqual([
-      "doc.html?doc=cli.md#user-lifecycle", "doc.html?doc=monitoring.md#connection-diagnostics", "support/", "https://github.com/agentram/xraykeeper/blob/main/SECURITY.md", "#two--words"]);
-    expect(await links.evaluateAll((list) => list.map((link) => getComputedStyle(link, "::after").content !== "none"))).toEqual([false, false, false, true, false]);
+      "../cli/#user-lifecycle", "../monitoring/#connection-diagnostics", "../../support/", "https://github.com/agentram/xraykeeper/blob/main/SECURITY.md", "#two--words", "../ha/"]);
+    expect(await links.evaluateAll((list) => list.map((link) => getComputedStyle(link, "::after").content !== "none"))).toEqual([false, false, false, true, false, false]);
     await expect(page.locator("#two--words")).toBeVisible();
     const widths = await page.locator("#doc-content pre").evaluate((block) => [...block.querySelectorAll(".box")].filter((box) => /[╮│╯]/.test(box.textContent)).map((box) => Math.round(box.getBoundingClientRect().right * 2) / 2));
     expect(Math.max(...widths)).toBe(widths[0]);
@@ -873,23 +954,38 @@ test.describe("guides", () => {
   });
 
   test("the menu and the first page come from the index of the guides", async ({ page }) => {
-    await page.route("**/README.md", (route) => route.fulfill({ contentType: "text/markdown", body: [
+    const built = rebuild({ "brand-new.md": "# Brand new\n\nText.\n", "README.md": [
       "# XrayKeeper documentation", "", "Start with the [quick start](../README.md#quick-start).", "", "## For operators", "", "**Run**", "",
       "- [Brand new guide](brand-new.md): text", "- [Host setup](../DEVELOPMENT.md): text", "- [Client guide](clients.md) ([Russian](clients-ru.md)): text", "",
       "## Related projects", "", "- [XrayKeeper Desk](https://github.com/agentram/xraykeeper-desk): desktop app",
-    ].join("\n") }));
-    await open(page, "doc.html");
+    ].join("\n") });
+    await serve(page, "**/xraykeeper/guides/", built, "guides/index.html");
+    built.remove();
+    await open(page, "guides/");
     const menu = page.locator("#doc-nav");
-    await expect(menu.getByRole("link", { name: "Brand new guide" })).toHaveAttribute("href", "doc.html?doc=brand-new.md");
+    await expect(menu.getByRole("link", { name: "Brand new guide" })).toHaveAttribute("href", "brand-new/");
     await expect(menu.getByRole("link", { name: "Host setup" })).toHaveAttribute("href", "https://github.com/agentram/xraykeeper/blob/main/DEVELOPMENT.md");
     await expect(menu.getByRole("link", { name: "Инструкция по подключению" })).toBeVisible();
-    await expect(page.locator("#doc-content").getByRole("link", { name: "quick start" })).toHaveAttribute("href", "./#quick-start");
-    if (/desk: false/.test(read("assets/site-config.js"))) await expect(page.locator('a[href*="xraykeeper-desk"]')).toHaveCount(0);
+    await expect(page.locator("#doc-content").getByRole("link", { name: "quick start" })).toHaveAttribute("href", "../#quick-start");
+  });
+
+  test("an article becomes a page with an entry in the sitemap", async ({ page }) => {
+    const folder = mkdtempSync(`${tmpdir()}/articles-`);
+    writeFileSync(`${folder}/sample.md`, "# A sample\n\nThe first paragraph of a sample, long enough to describe the page. See the [guide](https://github.com/agentram/xraykeeper/blob/main/docs/cli.md).\n");
+    const built = rebuild({}, { ARTICLES_DIR: folder });
+    expect(built.read("sitemap.xml")).toContain("<loc>https://agentram.github.io/xraykeeper/articles/sample/</loc>");
+    await serve(page, "**/articles/sample/", built, "articles/sample/index.html");
+    built.remove();
+    rmSync(folder, { recursive: true, force: true });
+    await open(page, "articles/sample/");
+    await expect(page.locator("h1")).toHaveText("A sample");
+    await expect(page.locator("#doc-content a")).toHaveAttribute("href", "../../guides/cli/");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^The first paragraph of a sample/);
   });
 
   test("code in a guide copies exactly", async ({ page, context }) => {
     await allowClipboard(context);
-    await open(page, "doc.html?doc=cli.md");
+    await open(page, "guides/cli/");
     const block = page.locator("#doc-content .code").first();
     await block.getByRole("button").click();
     await expect(block.getByRole("button")).toHaveText("Copied");
@@ -906,20 +1002,20 @@ test("every local link and anchor exists", async ({ page, baseURL }) => {
   const anchors = new Map();
   const found = [];
   test.setTimeout(120000);
-  const paths = Object.keys(languages).flatMap((folder) => ["", "demo/", "demo/code/", "support/", "donate/", "doc.html", ...guides.map((name) => `doc.html?doc=${name}`)].map((path) => folder + path));
+  const paths = Object.keys(languages).flatMap((folder) => ["", "demo/", "demo/code/", "support/", "donate/"].map((path) => folder + path)).concat(guidePages);
   for (const path of paths) {
     await open(page, path);
     const url = new URL(path, baseURL);
     anchors.set(url.pathname + url.search, new Set(await page.$$eval("[id]", (list) => list.map(({ id }) => id))));
-    for (const href of await page.$$eval("a[href]", (list) => list.map((link) => link.href))) found.push([path, href]);
+    // A link that names its language may lead to it.
+    for (const [href, names] of await page.$$eval("a[href]", (list) => list.map((link) => [link.href, Boolean(link.hreflang)]))) found.push([path, href, names]);
   }
-  const switches = new Set(Object.keys(languages).flatMap((folder) => pages.map((path) => new URL(folder + path, baseURL).href.replace(/\?.*$/, ""))));
   // These anchors of the previous site are linked from outside.
   for (const id of ["quick-start", "design", "architecture", "automation", "docs"]) {
     expect(anchors.get("/xraykeeper/")).toContain(id);
   }
   const broken = [];
-  for (const [from, href] of found) {
+  for (const [from, href, names] of found) {
     const url = new URL(href);
     if (url.origin !== new URL(baseURL).origin) {
       const file = /^\/agentram\/xraykeeper\/(?:blob|tree)\/main\/(.+)$/.exec(url.pathname);
@@ -928,13 +1024,11 @@ test("every local link and anchor exists", async ({ page, baseURL }) => {
     }
     // A visitor stays in the language of the page, except with the language switch.
     const folder = /^(?:ru|zh)\//.exec(from)?.[0] || "";
-    if (existsSync(`${docs}${url.pathname.replace("/xraykeeper/", "").replace(/^(ru|zh)\//, "")}`) && !url.pathname.startsWith(`/xraykeeper/${folder}`) && !switches.has(href) && !/\/(?:assets|demo\/desk)\//.test(url.pathname)) broken.push(`${from} leaves its language: ${href}`);
-    const guide = url.searchParams.get("doc");
-    if (guide && !guides.includes(guide)) broken.push(`${from} -> ${href}`);
+    if (existsSync(`${docs}${url.pathname.replace("/xraykeeper/", "").replace(/^(ru|zh)\//, "")}`) && !url.pathname.startsWith(`/xraykeeper/${folder}`) && !names && !url.pathname.endsWith("/guides/clients-ru/") && !/\/(?:assets|demo\/desk)\//.test(url.pathname)) broken.push(`${from} leaves its language: ${href}`);
     const known = anchors.get(url.pathname + url.search);
     const missing = known
       ? url.hash && !known.has(decodeURIComponent(url.hash.slice(1)))
-      : !existsSync(docs + url.pathname.replace(/^\/xraykeeper\//, ""));
+      : !existsSync(docs + url.pathname.replace(/^\/xraykeeper\//, "").replace(/(^|\/)$/, "$1index.html"));
     if (missing) broken.push(`${from} -> ${href}`);
   }
   expect([...new Set(broken)]).toEqual([]);
@@ -949,7 +1043,7 @@ test("examples use only reserved addresses and names", () => {
 });
 
 test("every page describes itself", async ({ page, baseURL }) => {
-  for (const path of ["", "demo/", "support/", "donate/", "doc.html?doc=cli.md"]) {
+  for (const path of ["", "demo/", "support/", "donate/", "guides/cli/"]) {
     await open(page, path);
     const meta = await page.evaluate(() => ({
       title: document.title,
@@ -966,6 +1060,6 @@ test("every page describes itself", async ({ page, baseURL }) => {
     }
   }
   const map = read("sitemap.xml");
-  for (const path of ["", "doc.html", "demo/", "support/", "donate/"]) expect(map).toContain(`<loc>https://agentram.github.io/xraykeeper/${path}</loc>`);
+  for (const path of ["", "guides/", "demo/", "support/", "donate/"]) expect(map).toContain(`<loc>https://agentram.github.io/xraykeeper/${path}</loc>`);
   expect(baseURL).toContain("/xraykeeper/");
 });

@@ -1,6 +1,6 @@
-// Makes the Russian and Chinese pages of the site from the English ones.
+// Makes the Russian and Chinese pages of the site from the English ones, and the guide pages.
 //
-//   node scripts/translate.mjs <folder>            write ru/, zh/, their scripts and the sitemap there
+//   node scripts/translate.mjs <folder>            write ru/, zh/, the guides, scripts and the sitemap there
 //   node scripts/translate.mjs <folder> --check    write nothing; fail when a page is out of date
 //   node scripts/translate.mjs <folder> --missing  list the texts without a translation
 //
@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, posix, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { guidePages, guideTexts } from "./guides.mjs";
 
 const [folderName, ...options] = process.argv.slice(2);
 if (!folderName || folderName.startsWith("--")) throw new Error("usage: node scripts/translate.mjs <folder> [--check|--missing] [--strict]");
@@ -23,7 +24,7 @@ const languages = {
   ru: { dir: "ru/", tag: "ru", locale: "ru_RU", font: "overpass-cyrillic-wght-normal.woff2" },
   zh: { dir: "zh/", tag: "zh-Hans", locale: "zh_CN" },
 };
-const pages = ["index.html", "doc.html", "demo/index.html", "demo/code/index.html", "support/index.html", "donate/index.html"];
+const pages = ["index.html", "demo/index.html", "demo/code/index.html", "support/index.html", "donate/index.html"];
 const inline = new Set(["a", "b", "code", "em", "i", "span", "strong"]);
 const spoken = /\s(?:alt|aria-label|placeholder|title)="([^"]*)"/g;
 const metas = /<meta (?:name|property)="(?:description|og:title|og:description|og:image:alt)" content="([^"]*)">/;
@@ -131,13 +132,17 @@ const switcher = /<nav class="languages"[\s\S]*?<\/nav>/;
 const pageTexts = new Set();
 for (const page of pages) walk(reveal(source[page]).replace(switcher, ""), (text) => (pageTexts.add(text), text));
 pageTexts.add("Language");
+// The header, menu and footer of the guide pages; scripts/guides.mjs fills in the rest.
+const template = readFileSync(new URL("../templates/guide.html", import.meta.url), "utf8");
+walk(reveal(template), (text) => (pageTexts.add(text), text));
 
 const scriptTexts = new Set();
 const menuTexts = new Set(); // come from the guides of Core
+for (const text of guideTexts) scriptTexts.add(text);
 for (const name of readdirSync(`${docs}assets`).filter((file) => file.endsWith(".js"))) {
   for (const [, text] of readFileSync(`${docs}assets/${name}`, "utf8").matchAll(/\bt\(("(?:[^"\\]|\\.)*")/g)) scriptTexts.add(JSON.parse(text));
 }
-// The menu of the documentation viewer comes from docs/README.md: groups and guides.
+// The menu of the guide pages comes from docs/README.md: groups and guides.
 let inGroup = false;
 for (const line of readFileSync(`${docs}README.md`, "utf8").split("\n")) {
   const group = line.match(/^## (.+)$/)?.[1] || line.match(/^\*\*(.+)\*\*$/)?.[1];
@@ -185,7 +190,7 @@ function languageLinks(language, page, words) {
   return `<nav class="languages" aria-label="${language === "en" ? "Language" : words.Language}">${Object.entries(languages).map(([code, { dir, tag }]) =>
     `<a href="${relative(languages[language].dir + page, dir + target).replace(/^\.\/\//, "./")}" lang="${tag}" hreflang="${tag}" aria-label="${names[code][1]} – ${names[code][0]}"${code === language ? ' aria-current="true"' : ""}>${names[code][1]}</a>`).join("")}</nav>`;
 }
-function build(language, page, words) {
+function build(language, page, words, html = source[page]) {
   const { dir, tag, locale, font } = languages[language];
   const here = dir + page;
   const mine = new Set(pages.flatMap((name) => [name, name.replace(/index\.html$/, "")]));
@@ -195,7 +200,9 @@ function build(language, page, words) {
     const path = target.pathname.slice(1);
     if (path === "demo/desk/") target.searchParams.set("lang", language);
     const query = target.search.replaceAll("&", "&amp;");
-    return relative(here, mine.has(path) ? dir + path : path) + query + target.hash;
+    // A guide page exists in every language, the Russian guide once.
+    const ours = mine.has(path) || (path.startsWith("guides/") && path !== "guides/clients-ru/");
+    return relative(here, ours ? dir + path : path) + query + target.hash;
   };
   // A dash does not begin a line, and a name does not break.
   const whole = (text) => {
@@ -203,7 +210,7 @@ function build(language, page, words) {
     // Chinese headings break only between words; Safari does not count the comma as such a place.
     return language === "zh" && text.length < 40 ? joined.replace(/([，：])(?=[^\s&<])/g, "$1&#8203;") : joined;
   };
-  let html = walk(reveal(source[page]), (text) => whole(words[text] || text))
+  html = walk(reveal(html), (text) => whole(words[text] || text))
     .replace(/\s(href|src|poster)="([^"]*)"/g, (_, name, url) => ` ${name}="${move(url.replaceAll("&amp;", "&"))}"`)
     .replace(/\ssrcset="([^"]*)"/g, (_, list) => ` srcset="${list.split(", ").map((item) => item.replace(/^\S+/, move)).join(", ")}"`)
     .replace(switcher, () => languageLinks(language, page, words))
@@ -216,16 +223,24 @@ function build(language, page, words) {
 }
 
 const files = new Map();
+const templates = { en: template.replace(/<!-- other-languages: [\s\S]*?-->\n\s*/, "") };
+const dictionaries = { en: {} };
 for (const language of ["ru", "zh"]) {
   const words = dictionary(language);
+  dictionaries[language] = words;
+  templates[language] = build(language, "guides/guide/index.html", words, template)
+    .replace(/from site\/guides\/guide\/index\.html\. Change that file/, "from templates/guide.html. Change that file");
   for (const page of pages) files.set(languages[language].dir + page, build(language, page, words));
   const texts = Object.fromEntries([...scriptTexts].map((text) => [text, words[text] || text]));
   files.set(`assets/lang/${language}.js`, `// Made by scripts/translate.mjs. Change translations/${language}.json instead.\nwindow.XRAYKEEPER_TEXT = ${JSON.stringify(texts, null, 2)};\n`);
 }
+const guides = guidePages({ docs, templates, words: dictionaries, languages, languageLinks });
+for (const [name, content] of guides.files) files.set(name, content);
 const listed = pages.filter((page) => !source[page].includes('content="noindex"')).map((page) => page.replace(/index\.html$/, ""));
 files.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${Object.values(languages).flatMap(({ dir }) => listed.map((page) => `  <url><loc>${site}${dir}${page}</loc>${Object.values(languages).map((other) => `<xhtml:link rel="alternate" hreflang="${other.tag}" href="${site}${other.dir}${page}"/>`).join("")}</url>`)).join("\n")}
+${guides.sitemap.map(({ path, alternates }) => `  <url><loc>${site}${path}</loc>${alternates.map(([tag, other]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${site}${other}"/>`).join("")}</url>`).join("\n")}
 </urlset>
 `);
 for (const page of pages) {

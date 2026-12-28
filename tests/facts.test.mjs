@@ -20,7 +20,7 @@ test("the facts on the page match the code", () => {
   const home = read("index.html");
   // Versions go out of date, so the pages name none.
   const versions = [file("VERSION").trim(), /DefaultXrayVersion\s*= "([^"]+)"/.exec(file("internal/defaults/images.go"))[1], /^go (\S+)/m.exec(file("go.mod"))[1]];
-  for (const name of ["index.html", "demo/index.html", "support/index.html", "donate/index.html", "doc.html", "assets/terminal.js", "assets/home.js", "assets/phone.js"]) {
+  for (const name of ["index.html", "demo/index.html", "support/index.html", "donate/index.html", "guides/index.html", "assets/terminal.js", "assets/home.js", "assets/phone.js"]) {
     for (const version of versions) assert.ok(!read(name).includes(version), `${name} names the version ${version}`);
     assert.doesNotMatch(read(name), /\bnot public yet|coming soon|\bnot in the app stores/i, name);
   }
