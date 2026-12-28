@@ -2,7 +2,9 @@
 
 Source of <https://agentram.github.io/xraykeeper/>: the pages in English, Russian and Chinese, and
 the demos of [XrayKeeper](https://github.com/agentram/xraykeeper). The guides are not here: they are
-in `docs/` of XrayKeeper and are taken from its latest release when the site is built.
+in `docs/` of XrayKeeper and are taken from its latest release when the site is built, one page each
+(`guides/<name>/`). `doc.html?doc=<name>.md`, the address that the apps and printed codes use,
+leads there.
 
 ## Build and check
 
@@ -26,6 +28,8 @@ npx playwright test                     # the browser checks
 | Folder | What |
 |---|---|
 | `site/` | English pages, styles, scripts, pictures and demos |
+| `templates/` | the frame of the guide pages |
+| `articles/` | articles in Markdown, see its README |
 | `translations/` | one Russian and one Chinese text for every English one |
 | `scripts/` | the build |
 | `tests/` | checks |

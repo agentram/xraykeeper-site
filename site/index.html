@@ -57,7 +57,7 @@
         <nav class="site-nav" id="site-nav" aria-label="Main">
           <a href="./" aria-current="page">Product</a>
           <a href="demo/">Demo</a>
-          <a href="doc.html">Docs</a>
+          <a href="guides/">Docs</a>
           <a href="support/">Support</a>
           <a href="donate/">Donate</a>
           <a href="https://github.com/agentram/xraykeeper">GitHub</a>
@@ -172,7 +172,7 @@
               </dl>
             </article>
           </div>
-          <p class="fine">The services run in Docker Compose under <code>/opt/xraykeeper</code>. The open ports are 22 and 443; some profiles add their own, and TLS and Hysteria2 need port 80 for the certificate. Set a secret key to encrypt the sensitive fields of the database, and keep <a href="doc.html?doc=workspace-copy.md">a copy of the workspace</a>. <a href="doc.html?doc=security.md">Security model</a></p>
+          <p class="fine">The services run in Docker Compose under <code>/opt/xraykeeper</code>. The open ports are 22 and 443; some profiles add their own, and TLS and Hysteria2 need port 80 for the certificate. Set a secret key to encrypt the sensitive fields of the database, and keep <a href="guides/workspace-copy/">a copy of the workspace</a>. <a href="guides/security/">Security model</a></p>
         </div>
       </section>
 
@@ -242,13 +242,13 @@
               </div>
               <p class="share-status" role="status">Switch amsterdam on to publish a third server.</p>
             </div>
-            <p class="fine">One of your servers with the TLS profile, or a web server of your own, delivers the list over HTTPS. Each app decides how often it refreshes; the server suggests every six hours. <a href="doc.html?doc=subscriptions.md">Subscriptions</a></p>
+            <p class="fine">One of your servers with the TLS profile, or a web server of your own, delivers the list over HTTPS. Each app decides how often it refreshes; the server suggests every six hours. <a href="guides/subscriptions/">Subscriptions</a></p>
           </div>
           <div class="any-client">
             <div>
               <h3>Your users can keep their VPN app</h3>
               <p>XrayKeeper creates standard VLESS links and subscriptions. You can use it only to set up and run servers, and connect with any app that supports VLESS.</p>
-              <p><a href="doc.html?doc=clients.md">Client guide</a></p>
+              <p><a href="guides/clients/">Client guide</a></p>
             </div>
             <dl>
               <div><dt>On a phone</dt><dd>Scan the QR code or open the link</dd></div>
@@ -362,7 +362,7 @@
             <li><h3>Replace</h3><p>The files are swapped and the containers restart: a short interruption.</p></li>
             <li><h3>Confirm</h3><p>The state of the containers is read back; quotas and end dates go to the agent.</p></li>
           </ol>
-          <p class="fine">If a check fails, the old version keeps running. <code>--dry-run</code> shows the plan and writes nothing. <a href="doc.html?doc=upgrades.md">Upgrades, backup and recovery</a></p>
+          <p class="fine">If a check fails, the old version keeps running. <code>--dry-run</code> shows the plan and writes nothing. <a href="guides/upgrades/">Upgrades, backup and recovery</a></p>
         </div>
       </section>
 
@@ -370,7 +370,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2>Main commands</h2>
-            <p>All of them start with <code>xraykeeper</code>. The <a href="doc.html?doc=cli.md">command guide</a> has every flag.</p>
+            <p>All of them start with <code>xraykeeper</code>. The <a href="guides/cli/">command guide</a> has every flag.</p>
           </div>
           <div class="groups">
             <div><h3>Servers</h3><dl>
@@ -453,7 +453,7 @@
               <button class="pool-node fi" type="button" role="switch" aria-checked="true" data-node="fi"><svg class="flag" aria-hidden="true"><use href="#flag-fi"/></svg><strong>helsinki</strong><span class="switch" aria-hidden="true"></span></button>
               <p class="pool-status" role="status">Both servers take connections.</p>
             </div>
-            <p class="fine">The entry server is one machine. While it is down, clients that know only its address are offline. <a href="doc.html?doc=ha.md">High availability guide</a></p>
+            <p class="fine">The entry server is one machine. While it is down, clients that know only its address are offline. <a href="guides/ha/">High availability guide</a></p>
           </div>
           <dl class="measured">
             <div><dt>5 s</dt><dd>between two checks of every server</dd></div>
@@ -487,7 +487,7 @@
             <li><h3>XHTTP, encrypted</h3><p class="profile-id"><code>vless-xhttp-vlessenc</code> <span>13180/tcp</span></p><p>VLESS Encryption with ML-KEM-768 and X25519, a key exchange that also holds against quantum computers.</p><p class="tested">Tested with Xray; works in XrayKeeper Tunnel and Mihomo</p></li>
             <li><h3>XHTTP, plain</h3><p class="profile-id"><code>vless-xhttp-plain</code> <span>13179/tcp</span></p><p>No transport encryption; only HTTPS inside protects the content. The last resort for a difficult network.</p><p class="tested">Tested with Xray; other clients vary</p></li>
           </ul>
-          <p class="fine">Per server you set the Xray version, the REALITY target and name, and the oldest client version it accepts. <a href="doc.html?doc=transports.md">Connection profiles</a></p>
+          <p class="fine">Per server you set the Xray version, the REALITY target and name, and the oldest client version it accepts. <a href="guides/transports/">Connection profiles</a></p>
         </div>
       </section>
 
@@ -533,13 +533,13 @@
         <div class="wrap">
           <h2>Running it</h2>
           <dl class="duties">
-            <div><dt><b class="lamp" aria-hidden="true"></b>Host protection</dt><dd>One command shows a plan and sets up Debian or Ubuntu: SSH with keys only, a firewall, automatic security updates, swap. The server takes a change of the logins and of the firewall back by itself unless a new login with your key works. <a href="doc.html?doc=first-server.md#protect-the-server">Protect the server</a></dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Host protection</dt><dd>One command shows a plan and sets up Debian or Ubuntu: SSH with keys only, a firewall, automatic security updates, swap. The server takes a change of the logins and of the firewall back by itself unless a new login with your key works. <a href="guides/first-server/#protect-the-server">Protect the server</a></dd></div>
             <div><dt><b class="lamp" aria-hidden="true"></b>Quotas</dt><dd>300 GB per user and server in any 30 days unless you set another number. The agent blocks a user who is over the limit. An end date closes the access by itself.</dd></div>
-            <div><dt><b class="lamp" aria-hidden="true"></b>Checks</dt><dd><code>user probe</code> sends an HTTPS request through a user’s access, the way a client does, and compares the profiles of a server: works or not, delay, speed. Automatic checks repeat it from your computer. <a href="doc.html?doc=probes.md">Traffic probes</a></dd></div>
-            <div><dt><b class="lamp" aria-hidden="true"></b>Monitoring</dt><dd>The server finds problems by itself, restarts a service that hangs and writes to you in Telegram. Light enough for hosts with 1 GB of memory, no open port. Graphs in Grafana run on your own computer. <a href="doc.html?doc=monitoring.md">Monitoring guide</a></dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Checks</dt><dd><code>user probe</code> sends an HTTPS request through a user’s access, the way a client does, and compares the profiles of a server: works or not, delay, speed. Automatic checks repeat it from your computer. <a href="guides/probes/">Traffic probes</a></dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Monitoring</dt><dd>The server finds problems by itself, restarts a service that hangs and writes to you in Telegram. Light enough for hosts with 1 GB of memory, no open port. Graphs in Grafana run on your own computer. <a href="guides/monitoring/">Monitoring guide</a></dd></div>
             <div><dt><b class="lamp" aria-hidden="true"></b>Backups</dt><dd><code>server backup</code> copies a server to the server itself and to your computer. The latest copies stay, one for each day of a week and one from before the last update. <code>server restore</code> puts one back. Desk makes a backup before it changes a server.</dd></div>
             <div><dt><b class="lamp" aria-hidden="true"></b>Updates</dt><dd>A release about once a month brings current versions of Xray, the container images and the libraries. Fixes for security problems on an open port come sooner. <code>xraykeeper update</code> shows which servers are behind. A server changes only when you run <code>update apply</code> or <code>deploy</code>: servers go one at a time, and a failed update returns to the backup. Every change to the code is scanned with govulncheck, Trivy and gitleaks. <a href="https://github.com/agentram/xraykeeper/releases">Releases</a></dd></div>
-            <div><dt><b class="lamp" aria-hidden="true"></b>Tests</dt><dd>More than 700 Go tests. Docker tests connect real client cores, and take servers of a pool away and bring them back. <a href="doc.html?doc=testing.md">Testing</a></dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Tests</dt><dd>More than 700 Go tests. Docker tests connect real client cores, and take servers of a pool away and bring them back. <a href="guides/testing/">Testing</a></dd></div>
           </dl>
         </div>
       </section>
@@ -569,7 +569,7 @@
               <li><strong>A domain name</strong> that points to it. No domain yet? Use the IP address of the server in its place for a first try.</li>
               <li><strong>A computer</strong> with macOS, Linux or Windows.</li>
             </ul>
-            <p>Connect to the server once with <code>ssh</code> first and check its host key: XrayKeeper refuses a server it does not know. Then <a href="doc.html?doc=first-server.md#protect-the-server">protect the server</a> with <code>xraykeeper server protect</code>.</p>
+            <p>Connect to the server once with <code>ssh</code> first and check its host key: XrayKeeper refuses a server it does not know. Then <a href="guides/first-server/#protect-the-server">protect the server</a> with <code>xraykeeper server protect</code>.</p>
             <p class="actions downloads" data-download="core" hidden></p>
           </div>
           <ol class="commands">
@@ -578,7 +578,7 @@
               <div class="copy"><pre tabindex="0"><code>mkdir -p xraykeeper-cli &amp;&amp; cd xraykeeper-cli
 curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykeeper-macos-arm64.tar.gz | tar -xz
 ./xraykeeper version</code></pre></div>
-              <p>This is for a Mac with Apple silicon. For another computer take the file from the buttons and unpack it. You can also <a href="doc.html?doc=upgrades.md#build-from-source">build it from source</a>.</p>
+              <p>This is for a Mac with Apple silicon. For another computer take the file from the buttons and unpack it. You can also <a href="guides/upgrades/#build-from-source">build it from source</a>.</p>
               <p>With Homebrew it is one command:</p>
               <div class="copy"><pre tabindex="0"><code>brew install agentram/tap/xraykeeper</code></pre></div>
               <p>There are also a <a href="https://github.com/agentram/homebrew-tap#windows">Scoop package for Windows</a> and <a href="https://github.com/agentram/xraykeeper/releases/latest">.deb and .rpm files for Linux</a>.</p>
@@ -586,11 +586,11 @@ curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykee
             <li>
               <h3>Set up the server</h3>
               <div class="copy"><pre tabindex="0"><code>./xraykeeper setup</code></pre></div>
-              <p>It asks for the address of the server and the name of the first person. It logs in with your SSH key, or with the password once, installs the VPN, tests it and shows a QR code. Every step is also <a href="doc.html?doc=first-server.md#step-by-step">a command of its own</a>.</p>
+              <p>It asks for the address of the server and the name of the first person. It logs in with your SSH key, or with the password once, installs the VPN, tests it and shows a QR code. Every step is also <a href="guides/first-server/#step-by-step">a command of its own</a>.</p>
             </li>
             <li>
               <h3>Connect a client</h3>
-              <p>Scan the QR code in the terminal with a VPN app that supports VLESS. The <a href="doc.html?doc=clients.md">client guide</a> shows which one to install and how. Connect and open a website. If it does not load, see <a href="support/">what to check</a>.</p>
+              <p>Scan the QR code in the terminal with a VPN app that supports VLESS. The <a href="guides/clients/">client guide</a> shows which one to install and how. Connect and open a website. If it does not load, see <a href="support/">what to check</a>.</p>
             </li>
           </ol>
         </div>
@@ -601,8 +601,8 @@ curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykee
           <h2>Questions</h2>
           <div class="answers">
             <details><summary>Is this OpenVPN?</summary><p>No. XrayKeeper runs Xray with the VLESS protocol. OpenVPN clients and <code>.ovpn</code> files do not work with it.</p></details>
-            <details><summary>What does the server record about users?</summary><p>Traffic totals, who is connected, and connection counts that help with support. To count them, the server keeps the addresses of people and sites in memory, usually for less than a minute, and then erases them. You can switch the counts off. The <a href="doc.html?doc=monitoring.md#connection-diagnostics">monitoring guide</a> lists what is kept.</p></details>
-            <details><summary>What is blocked by default?</summary><p>BitTorrent, public trackers, and connections to bare IPv6 addresses. The <a href="doc.html?doc=security.md">security model</a> explains why and how to change it.</p></details>
+            <details><summary>What does the server record about users?</summary><p>Traffic totals, who is connected, and connection counts that help with support. To count them, the server keeps the addresses of people and sites in memory, usually for less than a minute, and then erases them. You can switch the counts off. The <a href="guides/monitoring/#connection-diagnostics">monitoring guide</a> lists what is kept.</p></details>
+            <details><summary>What is blocked by default?</summary><p>BitTorrent, public trackers, and connections to bare IPv6 addresses. The <a href="guides/security/">security model</a> explains why and how to change it.</p></details>
             <details><summary>Does it contact any service of the project?</summary><p>No. There is no account and no telemetry. A server asks a public service which country its own address is in, to show a flag; <code>server set-country</code> turns that off.</p></details>
             <details><summary>Does it make me anonymous?</summary><p>No. It hides your traffic from the network you are on and your address from the sites you visit. The company that hosts the server knows who rents it and sees where it connects.</p></details>
             <details><summary>Can two people manage the same servers?</summary><p>Not at the same time from two computers. The database is local and is not synchronized, so keep one copy as the working one.</p></details>
@@ -622,29 +622,29 @@ curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykee
 
       <section class="docs" id="docs">
         <div class="wrap">
-          <h2><a href="doc.html">Documentation</a></h2>
-          <!-- other-languages: <p class="doc-language">The guides are in English. The <a href="doc.html?doc=clients-ru.md" hreflang="ru">client guide</a> is also available in Russian.</p> -->
+          <h2><a href="guides/">Documentation</a></h2>
+          <!-- other-languages: <p class="doc-language">The guides are in English. The <a href="guides/clients-ru/" hreflang="ru">client guide</a> is also available in Russian.</p> -->
           <div class="doc-groups">
             <div><h3>For users</h3><ul>
-              <li><a href="doc.html?doc=clients.md">Client guide</a></li>
-              <li><a href="doc.html?doc=clients-ru.md" hreflang="ru" lang="ru">Инструкция по подключению</a></li>
+              <li><a href="guides/clients/">Client guide</a></li>
+              <li><a href="guides/clients-ru/" hreflang="ru" lang="ru">Инструкция по подключению</a></li>
             </ul></div>
             <div><h3>For operators</h3><ul>
-              <li><a href="doc.html?doc=cli.md">Commands</a></li>
-              <li><a href="doc.html?doc=subscriptions.md">Subscriptions</a></li>
-              <li><a href="doc.html?doc=transports.md">Connection profiles</a></li>
-              <li><a href="doc.html?doc=ha.md">High availability</a></li>
-              <li><a href="doc.html?doc=monitoring.md">Monitoring</a></li>
-              <li><a href="doc.html?doc=troubleshooting.md">Troubleshooting</a></li>
-              <li><a href="doc.html?doc=probes.md">Traffic probes</a></li>
-              <li><a href="doc.html?doc=observation.md">Automatic checks</a></li>
-              <li><a href="doc.html?doc=upgrades.md">Upgrades and recovery</a></li>
-              <li><a href="doc.html?doc=security.md">Security model</a></li>
+              <li><a href="guides/cli/">Commands</a></li>
+              <li><a href="guides/subscriptions/">Subscriptions</a></li>
+              <li><a href="guides/transports/">Connection profiles</a></li>
+              <li><a href="guides/ha/">High availability</a></li>
+              <li><a href="guides/monitoring/">Monitoring</a></li>
+              <li><a href="guides/troubleshooting/">Troubleshooting</a></li>
+              <li><a href="guides/probes/">Traffic probes</a></li>
+              <li><a href="guides/observation/">Automatic checks</a></li>
+              <li><a href="guides/upgrades/">Upgrades and recovery</a></li>
+              <li><a href="guides/security/">Security model</a></li>
             </ul></div>
             <div><h3>For contributors</h3><ul>
               <li><a href="https://github.com/agentram/xraykeeper/blob/main/CONTRIBUTING.md">Contributing</a></li>
-              <li><a href="doc.html?doc=testing.md">Testing</a></li>
-              <li><a href="doc.html?doc=ci.md">Build and release</a></li>
+              <li><a href="guides/testing/">Testing</a></li>
+              <li><a href="guides/ci/">Build and release</a></li>
               <li><a href="https://github.com/agentram/xraykeeper/releases">Releases</a></li>
             </ul></div>
           </div>
@@ -655,7 +655,7 @@ curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykee
     <footer class="site-footer">
       <div class="wrap">
         <p>XrayKeeper is open source under the <a href="https://github.com/agentram/xraykeeper/blob/main/LICENSE">Apache License 2.0</a>.</p>
-        <nav aria-label="Footer"><a href="demo/">Demo</a><a href="doc.html">Docs</a><a href="support/">Support</a><a href="donate/">Donate</a><a href="https://github.com/agentram/xraykeeper">GitHub</a><a href="https://x.com/OVPN_project">X</a></nav>
+        <nav aria-label="Footer"><a href="demo/">Demo</a><a href="guides/">Docs</a><a href="support/">Support</a><a href="donate/">Donate</a><a href="https://github.com/agentram/xraykeeper">GitHub</a><a href="https://x.com/OVPN_project">X</a></nav>
       </div>
     </footer>
   </body>
