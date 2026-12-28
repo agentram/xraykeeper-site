@@ -299,8 +299,9 @@ test.describe("home page", () => {
   test("a table reads as blocks on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, "guides/transports/");
-    const table = page.locator(".table").first();
-    expect(await table.evaluate((frame) => [frame.scrollWidth - frame.clientWidth, getComputedStyle(frame.querySelector("td:nth-child(4)"), "::before").content])).toEqual([0, '"Use case"']);
+    const table = page.locator(".table", { has: page.locator("td:nth-child(4)") }).first();
+    const [wider, label, heading] = await table.evaluate((frame) => [frame.scrollWidth - frame.clientWidth, getComputedStyle(frame.querySelector("td:nth-child(4)"), "::before").content, frame.querySelector("th:nth-child(4)").textContent]);
+    expect([wider, label]).toEqual([0, JSON.stringify(heading)]);
   });
 
   test("a link to a section lands on it", async ({ page }) => {
@@ -387,11 +388,11 @@ test.describe("home page", () => {
     });
   }
 
-  test("the command line, Desk and XrayKeeper Tunnel lead to their demos", async ({ page }) => {
+  test("Desk, the command line and XrayKeeper Tunnel lead to their demos", async ({ page }) => {
     await open(page, "");
     const ways = page.locator("#ways article");
-    await expect(ways.getByRole("heading")).toHaveText(["Command line", "XrayKeeper Desk", "XrayKeeper Tunnel"]);
-    for (const [index, id] of ["cli", "desk", "phones"].entries()) {
+    await expect(ways.getByRole("heading")).toHaveText(["XrayKeeper Desk", "Command line", "XrayKeeper Tunnel"]);
+    for (const [index, id] of ["desk", "cli", "phones"].entries()) {
       await page.goto("");
       await ways.nth(index).getByRole("link", { name: /^Try/ }).click();
       await expect(page).toHaveURL(new RegExp(`/xraykeeper/demo/#${id}$`));
