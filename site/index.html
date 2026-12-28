@@ -168,21 +168,27 @@
               <h3>Your users</h3>
               <dl>
                 <div><dt>VLESS clients</dt><dd>any app with VLESS support</dd></div>
-                <div><dt>XrayKeeper Tunnel</dt><dd>the project’s own app for Android and iOS</dd></div>
+                <div><dt>XrayKeeper Tunnel</dt><dd>the project’s own app for Android; for iPhone as source code only</dd></div>
               </dl>
             </article>
           </div>
-          <p class="fine">The services run in Docker Compose under <code>/opt/xraykeeper</code>. The open ports are 22 and 443; some profiles add their own, and TLS and Hysteria2 need port 80 for the certificate. Set a secret key to encrypt the sensitive fields of the database, and keep <a href="guides/workspace-copy/">a copy of the workspace</a>. <a href="guides/security/">Security model</a></p>
+          <p class="fine">The services run in Docker Compose under <code>/opt/xraykeeper</code>. The open ports are 22 and 443; some profiles add their own, and a certificate needs port 80. Set a secret key to encrypt the sensitive fields of the database, and keep <a href="guides/workspace-copy/">a copy of the workspace</a>. <a href="guides/security/">Security model</a></p>
         </div>
       </section>
 
       <section class="ways3" id="ways">
         <div class="wrap">
           <div class="section-head">
-            <h2>Command line, desktop, phone</h2>
+            <h2>Desktop, command line, phone</h2>
             <p>The command line and XrayKeeper Desk contain the same engine and use the same database, so you can switch between them at any time.</p>
           </div>
           <div class="trio">
+            <article class="way-desk">
+              <div class="way-picture"><img src="assets/desk/overview-960.webp" width="960" height="600" alt="XrayKeeper Desk. It says Access works and shows a map from users to four demo servers."></div>
+              <h3>XrayKeeper Desk</h3>
+              <p>The same operations in a desktop app for macOS, Windows and Linux. It shows the plan, the servers involved and the matching command before it changes anything.</p>
+              <p><a href="demo/#desk">Try XrayKeeper Desk</a></p>
+            </article>
             <article class="way-cli">
               <div class="way-picture"><pre class="term" tabindex="0" aria-label="Terminal: sample of the command line"><code><span class="cmd">xraykeeper doctor frankfurt</span>
 <span class="out ok">Overall: PASS</span>
@@ -196,16 +202,10 @@
               <p>Every operation is a command. <code>--dry-run</code> previews a change, and probes print JSON for scripts.</p>
               <p><a href="demo/#cli">Try the terminal</a></p>
             </article>
-            <article class="way-desk">
-              <div class="way-picture"><img src="assets/desk/overview-960.webp" width="960" height="600" alt="XrayKeeper Desk. It says Access works and shows a map from users to four demo servers."></div>
-              <h3>XrayKeeper Desk</h3>
-              <p>The same operations in a desktop app for macOS, Windows and Linux. It shows the plan, the servers involved and the matching command before it changes anything.</p>
-              <p><a href="demo/#desk">Try XrayKeeper Desk</a></p>
-            </article>
             <article class="way-phone">
               <div class="way-picture"><img src="assets/phone/ios.webp" width="600" height="1245" alt="XrayKeeper Tunnel on an iPhone. It says VPN is on."><img src="assets/phone/android.webp" width="600" height="1231" alt="XrayKeeper Tunnel on an Android phone. It says VPN is on."></div>
               <h3>XrayKeeper Tunnel</h3>
-              <p>A client for iPhone and Android. It takes a QR code, a link or a one-time setup code, and says the VPN is on only after a page has loaded through it. Other VLESS clients work too.</p>
+              <p>A client for Android, and for iPhone as source code only. It takes a QR code, a link or a one-time setup code, and says the VPN is on only after a page has loaded through it. Other VLESS clients work too.</p>
               <p><a href="demo/#phones">Try the phones</a></p>
               <p class="actions downloads" data-download="android" hidden></p>
               <p><a data-app="android" hidden>XrayKeeper Tunnel for Android on GitHub</a></p>
@@ -242,7 +242,7 @@
               </div>
               <p class="share-status" role="status">Switch amsterdam on to publish a third server.</p>
             </div>
-            <p class="fine">One of your servers with the TLS profile, or a web server of your own, delivers the list over HTTPS. Each app decides how often it refreshes; the server suggests every six hours. <a href="guides/subscriptions/">Subscriptions</a></p>
+            <p class="fine">One of your servers with a domain, or a web server of your own, delivers the list over HTTPS. Each app decides how often it refreshes; the server suggests every six hours. <a href="guides/subscriptions/">Subscriptions</a></p>
           </div>
           <div class="any-client">
             <div>
@@ -254,7 +254,7 @@
               <div><dt>On a phone</dt><dd>Scan the QR code or open the link</dd></div>
               <div><dt>On a computer</dt><dd>Paste the link or the subscription</dd></div>
               <div><dt>All servers at once</dt><dd>One subscription that updates itself</dd></div>
-              <div><dt>XrayKeeper Tunnel</dt><dd>Android and iPhone, the project’s own app</dd></div>
+              <div><dt>XrayKeeper Tunnel</dt><dd>The project’s own app: Android, and iPhone as source code only</dd></div>
             </dl>
           </div>
         </div>
@@ -380,15 +380,15 @@
               <div><dt><code>update</code></dt><dd>show which servers are behind the release</dd></div>
               <div><dt><code>update apply</code></dt><dd>update servers one at a time, with a way back</dd></div>
               <div><dt><code>server backup</code></dt><dd>save a remote and a local copy</dd></div>
-              <div><dt><code>server set-host</code></dt><dd>move to a new address, keep users and keys</dd></div>
-              <div><dt><code>server cleanup</code></dt><dd>remove XrayKeeper from a server, keep its backups</dd></div>
+              <div><dt><code>workspace export</code></dt><dd>copy servers, users and keys to one encrypted file</dd></div>
+              <div><dt><code>server protect</code></dt><dd>close what a new server leaves open</dd></div>
             </dl></div>
             <div><h3>Users</h3><dl>
               <div><dt><code>user add</code></dt><dd>create a user on every server</dd></div>
               <div><dt><code>user link</code></dt><dd>print a link and a QR code</dd></div>
               <div><dt><code>user quota-set</code></dt><dd>set the traffic limit for 30 days</dd></div>
               <div><dt><code>user expiry-set</code></dt><dd>set the day the access ends</dd></div>
-              <div><dt><code>user top</code></dt><dd>show who uses the most traffic</dd></div>
+              <div><dt><code>group create</code></dt><dd>choose which servers people can use</dd></div>
             </dl></div>
             <div><h3>Diagnosis</h3><dl>
               <div><dt><code>user probe</code></dt><dd>send a real HTTPS request through a user’s access</dd></div>
@@ -399,7 +399,7 @@
             <div><h3>Topology</h3><dl>
               <div><dt><code>server profile enable</code></dt><dd>offer another connection profile</dd></div>
               <div><dt><code>server backend attach</code></dt><dd>put a server behind an entry server</dd></div>
-              <div><dt><code>server set-xray-version</code></dt><dd>choose the Xray version of one server</dd></div>
+              <div><dt><code>server rotate-keys</code></dt><dd>give a server new keys</dd></div>
               <div><dt><code>monitor on</code></dt><dd>let the server find problems and write to Telegram</dd></div>
             </dl></div>
           </div>
@@ -410,7 +410,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2>XrayKeeper Desk</h2>
-            <p>The desktop app covers daily work: servers, users, access, backups and checks. It runs on your computer and needs nothing extra on the servers.</p>
+            <p>The desktop app covers daily work: servers, users and groups, access, backups and monitoring. It runs on your computer and needs nothing extra on the servers.</p>
           </div>
 
           <div class="film">
@@ -476,18 +476,18 @@
 <span class="out">enabled profile vless-xhttp-vlessenc</span>
 <span class="cmd">xraykeeper deploy frankfurt</span>
 <span class="out">deploy complete</span></code></pre>
-            <p>Two commands, once the port is open in the firewall. Subscriptions pick the new profile up by themselves, and REALITY keeps working for everybody else. Test it with a few users first: no profile gets through every filter.</p>
+            <p>Two commands, once the port is open at your provider. <code>server profile port</code> gives a profile another port. Subscriptions pick the new profile up by themselves, and REALITY keeps working for everybody else. Test it with a few users first: no profile gets through every filter.</p>
           </div>
           <ul class="profile-list">
             <li><h3>REALITY</h3><p class="profile-id"><code>vless-reality-tcp-vision</code> <span>443/tcp</span></p><p>VLESS over TCP with Vision. Borrows the TLS handshake of an ordinary website. The widest client support.</p><p class="tested">Tested with Xray, sing-box and Mihomo</p></li>
             <li><h3>XHTTP + REALITY</h3><p class="profile-id"><code>vless-xhttp-reality</code> <span>443/tcp</span></p><p>Many short HTTP/2 requests in place of one long connection. Shares the port and the keys with REALITY, so no other port is needed.</p><p class="tested">Tested with Xray and Mihomo</p></li>
             <li><h3>TLS on your domain</h3><p class="profile-id"><code>vless-tcp-tls-selfsni-web</code> <span>443/tcp</span></p><p>A real certificate for your domain; other visitors get an ordinary web page. Takes the place of REALITY on port 443.</p><p class="tested">Tested with Xray, sing-box and Mihomo</p></li>
             <li><h3>XHTTP + TLS</h3><p class="profile-id"><code>vless-xhttp-tls</code> <span>443/tcp</span></p><p>XHTTP on a secret path of your domain, next to the TLS profile. Can go through a CDN when the address of the server is blocked.</p><p class="tested">Tested with Xray and Mihomo</p></li>
-            <li><h3>Hysteria2</h3><p class="profile-id"><code>hysteria2</code> <span>443/udp</span></p><p>QUIC with the certificate of your domain, for networks that lose packets or slow down TCP. Runs next to any other profile.</p><p class="tested">Tested with Xray, sing-box and Mihomo</p></li>
-            <li><h3>XHTTP, encrypted</h3><p class="profile-id"><code>vless-xhttp-vlessenc</code> <span>13180/tcp</span></p><p>VLESS Encryption with ML-KEM-768 and X25519, a key exchange that also holds against quantum computers.</p><p class="tested">Tested with Xray; works in XrayKeeper Tunnel and Mihomo</p></li>
-            <li><h3>XHTTP, plain</h3><p class="profile-id"><code>vless-xhttp-plain</code> <span>13179/tcp</span></p><p>No transport encryption; only HTTPS inside protects the content. The last resort for a difficult network.</p><p class="tested">Tested with Xray; other clients vary</p></li>
+            <li><h3>Hysteria2</h3><p class="profile-id"><code>hysteria2</code> <span>443/udp</span></p><p>QUIC with the certificate of your domain, for networks that lose packets or slow down TCP. Runs next to any other profile. Where QUIC is blocked, turn on obfuscation.</p><p class="tested">Tested with Xray, sing-box and Mihomo</p></li>
+            <li><h3>XHTTP, encrypted</h3><p class="profile-id"><code>vless-xhttp-vlessenc</code> <span>own TCP port</span></p><p>VLESS Encryption with ML-KEM-768 and X25519, a key exchange that also holds against quantum computers.</p><p class="tested">Tested with Xray; works in XrayKeeper Tunnel and Mihomo</p></li>
+            <li><h3>XHTTP, plain</h3><p class="profile-id"><code>vless-xhttp-plain</code> <span>own TCP port</span></p><p>No transport encryption; only HTTPS inside protects the content. The last resort for a difficult network.</p><p class="tested">Tested with Xray; other clients vary</p></li>
           </ul>
-          <p class="fine">Per server you set the Xray version, the REALITY target and name, and the oldest client version it accepts. <a href="guides/transports/">Connection profiles</a></p>
+          <p class="fine">Every new server gets keys of its own, and <code>server rotate-keys</code> makes new ones. Per server you set the ports, the Xray version and the REALITY target. <a href="guides/transports/">Connection profiles</a></p>
         </div>
       </section>
 
@@ -533,11 +533,11 @@
         <div class="wrap">
           <h2>Running it</h2>
           <dl class="duties">
-            <div><dt><b class="lamp" aria-hidden="true"></b>Host protection</dt><dd>One command shows a plan and sets up Debian or Ubuntu: SSH with keys only, a firewall, automatic security updates, swap. The server takes a change of the logins and of the firewall back by itself unless a new login with your key works. <a href="guides/first-server/#protect-the-server">Protect the server</a></dd></div>
-            <div><dt><b class="lamp" aria-hidden="true"></b>Quotas</dt><dd>300 GB per user and server in any 30 days unless you set another number. The agent blocks a user who is over the limit. An end date closes the access by itself.</dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Host protection</dt><dd>One command shows a plan and sets up Debian or Ubuntu: SSH with keys only, a firewall, automatic security updates, swap, and BBR, so downloads stay fast on a line that loses packets. The server takes a change of the logins and of the firewall back by itself unless a new login with your key works. <a href="guides/first-server/#protect-the-server">Protect the server</a></dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Limits and groups</dt><dd>300 GB per user and server in any 30 days unless you set another number, or counted from a day of the month. An end date closes the access, or moves on by itself. Groups decide who uses which server.</dd></div>
             <div><dt><b class="lamp" aria-hidden="true"></b>Checks</dt><dd><code>user probe</code> sends an HTTPS request through a user’s access, the way a client does, and compares the profiles of a server: works or not, delay, speed. Automatic checks repeat it from your computer. <a href="guides/probes/">Traffic probes</a></dd></div>
-            <div><dt><b class="lamp" aria-hidden="true"></b>Monitoring</dt><dd>The server finds problems by itself, restarts a service that hangs and writes to you in Telegram. Light enough for hosts with 1 GB of memory, no open port. Graphs in Grafana run on your own computer. <a href="guides/monitoring/">Monitoring guide</a></dd></div>
-            <div><dt><b class="lamp" aria-hidden="true"></b>Backups</dt><dd><code>server backup</code> copies a server to the server itself and to your computer. The latest copies stay, one for each day of a week and one from before the last update. <code>server restore</code> puts one back. Desk makes a backup before it changes a server.</dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Monitoring</dt><dd>The server finds problems by itself, restarts a service that hangs and writes to you through your own Telegram bot. The service takes 11 MB of memory and opens no port. Graphs in Grafana run on your own computer. <a href="guides/monitoring/">Monitoring guide</a></dd></div>
+            <div><dt><b class="lamp" aria-hidden="true"></b>Backups</dt><dd><code>server backup</code> copies a server to the server itself and to your computer. The latest copies stay, one for each day of a week and one from before the last update. <code>server restore</code> puts one back. <code>workspace export</code> saves the servers, users and keys of your computer to one encrypted file.</dd></div>
             <div><dt><b class="lamp" aria-hidden="true"></b>Updates</dt><dd>A release about once a month brings current versions of Xray, the container images and the libraries. Fixes for security problems on an open port come sooner. <code>xraykeeper update</code> shows which servers are behind. A server changes only when you run <code>update apply</code> or <code>deploy</code>: servers go one at a time, and a failed update returns to the backup. Every change to the code is scanned with govulncheck, Trivy and gitleaks. <a href="https://github.com/agentram/xraykeeper/releases">Releases</a></dd></div>
             <div><dt><b class="lamp" aria-hidden="true"></b>Tests</dt><dd>More than 700 Go tests. Docker tests connect real client cores, and take servers of a pool away and bring them back. <a href="guides/testing/">Testing</a></dd></div>
           </dl>
@@ -553,7 +553,7 @@
               <li>The programs are not signed by Apple or Microsoft, so the system may ask before it opens them.</li>
               <li>The entry server of a pool has no standby.</li>
               <li>There is no speed limit per user.</li>
-              <li>The state is on one computer. Without a backup of <code>~/.xraykeeper</code> you lose control of the servers, though they keep running.</li>
+              <li>The state is on one computer, so keep <a href="guides/workspace-copy/">a copy of the workspace</a>. Without one, <code>server adopt</code> reads most records back from a server, but not from a pool behind an entry server.</li>
             </ul></dd></div>
           </dl>
         </div>
@@ -565,32 +565,32 @@
             <h2>Quick start</h2>
             <p>You need three things before you begin.</p>
             <ul>
-              <li><strong>A clean x86-64 server</strong> with Debian 12 or Ubuntu 22.04, or later, with an SSH key for <code>root</code> or for a user with passwordless <code>sudo</code>. Port 443 must be free and open. Is it blocked where your users are? <a href="#profiles">Other profiles</a> use other ports.</li>
+              <li><strong>A clean server</strong>, x86-64 or ARM64, with Debian 12 or Ubuntu 22.04, or later, and the password or SSH key of <code>root</code> or of a user with passwordless <code>sudo</code>. Port 443 must be free and open. Is it blocked where your users are? <a href="#profiles">Other profiles</a> use other ports.</li>
               <li><strong>A domain name</strong> that points to it. No domain yet? Use the IP address of the server in its place for a first try.</li>
               <li><strong>A computer</strong> with macOS, Linux or Windows.</li>
             </ul>
-            <p>Connect to the server once with <code>ssh</code> first and check its host key: XrayKeeper refuses a server it does not know. Then <a href="guides/first-server/#protect-the-server">protect the server</a> with <code>xraykeeper server protect</code>.</p>
-            <p class="actions downloads" data-download="core" hidden></p>
+            <p>Compare the fingerprint of the server with the one in the console of your provider. Then <a href="guides/first-server/#protect-the-server">protect the server</a>: both ways below offer it.</p>
           </div>
           <ol class="commands">
             <li>
-              <h3>Get the command line</h3>
-              <div class="copy"><pre tabindex="0"><code>mkdir -p xraykeeper-cli &amp;&amp; cd xraykeeper-cli
-curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykeeper-macos-arm64.tar.gz | tar -xz
-./xraykeeper version</code></pre></div>
-              <p>This is for a Mac with Apple silicon. For another computer take the file from the buttons and unpack it. You can also <a href="guides/upgrades/#build-from-source">build it from source</a>.</p>
-              <p>With Homebrew it is one command:</p>
-              <div class="copy"><pre tabindex="0"><code>brew install agentram/tap/xraykeeper</code></pre></div>
-              <p>There are also a <a href="https://github.com/agentram/homebrew-tap#windows">Scoop package for Windows</a> and <a href="https://github.com/agentram/xraykeeper/releases/latest">.deb and .rpm files for Linux</a>.</p>
+              <h3>XrayKeeper Desk</h3>
+              <p>Open <strong>Servers</strong>, add your server and follow the steps. Desk installs the VPN and creates access for the first person.</p>
+              <p class="actions"><a class="button primary" href="https://github.com/agentram/xraykeeper-desk/releases/latest">Download XrayKeeper Desk</a></p>
+              <p class="fine">The packages are not signed or notarized, so your system warns you. <a href="https://github.com/agentram/xraykeeper-desk/blob/main/docs/install.md#download">How to check and open them</a></p>
             </li>
             <li>
-              <h3>Set up the server</h3>
-              <div class="copy"><pre tabindex="0"><code>./xraykeeper setup</code></pre></div>
-              <p>It asks for the address of the server and the name of the first person. It logs in with your SSH key, or with the password once, installs the VPN, tests it and shows a QR code. Every step is also <a href="guides/first-server/#step-by-step">a command of its own</a>.</p>
+              <h3>Or the command line</h3>
+              <div class="copy"><pre tabindex="0"><code>mkdir -p xraykeeper-cli &amp;&amp; cd xraykeeper-cli
+curl -fL https://github.com/agentram/xraykeeper/releases/latest/download/xraykeeper-macos-arm64.tar.gz | tar -xz
+./xraykeeper setup</code></pre></div>
+              <p><code>setup</code> asks for the address of the server and the name of the first person. It logs in with your SSH key, or with the password once, installs the VPN, tests it and shows a QR code. Every step is also <a href="guides/first-server/#step-by-step">a command of its own</a>.</p>
+              <p>This is for a Mac with Apple silicon. For another computer take the file from the buttons and unpack it. You can also <a href="guides/upgrades/#build-from-source">build it from source</a>.</p>
+              <p class="actions downloads" data-download="core" hidden></p>
+              <p>There are also packages: <a href="https://github.com/agentram/homebrew-tap">Homebrew and Scoop</a>, and <a href="https://github.com/agentram/xraykeeper/releases/latest">.deb and .rpm files for Linux</a>.</p>
             </li>
             <li>
               <h3>Connect a client</h3>
-              <p>Scan the QR code in the terminal with a VPN app that supports VLESS. The <a href="guides/clients/">client guide</a> shows which one to install and how. Connect and open a website. If it does not load, see <a href="support/">what to check</a>.</p>
+              <p>Scan the QR code with a VPN app that supports VLESS. The <a href="guides/clients/">client guide</a> shows which one to install and how. Connect and open a website. If it does not load, see <a href="support/">what to check</a>.</p>
             </li>
           </ol>
         </div>

@@ -183,7 +183,7 @@ h3 { font-size: 1.5rem; font-weight: 750; line-height: 1.15; }
 
 /* ---------- Three ways to use it ---------- */
 .ways3 { padding: 96px 0 40px; }
-.trio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 330px; gap: 32px 44px; margin-top: 48px; }
+.trio { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 330px; gap: 32px 44px; margin-top: 48px; }
 .trio article { min-width: 0; }
 .way-picture { height: 332px; margin-bottom: 26px; }
 .trio h3 { font-size: 1.75rem; font-weight: 750; }
@@ -196,7 +196,7 @@ h3 { font-size: 1.5rem; font-weight: 750; line-height: 1.15; }
 .way-phone .way-picture { display: flex; justify-content: flex-start; gap: 14px; }
 .way-phone img { width: auto; height: 100%; min-width: 0; object-fit: contain; }
 @media (min-width: 1021px) and (max-width: 1200px) {
-  .trio { grid-template-columns: 302px minmax(0, 1fr) 270px; column-gap: 28px; }
+  .trio { grid-template-columns: minmax(0, 1fr) 302px 270px; column-gap: 28px; }
   .way-phone img { width: calc(50% - 7px); object-position: top; }
 }
 @media (max-width: 1020px) {

@@ -387,11 +387,11 @@ test.describe("home page", () => {
     });
   }
 
-  test("the command line, Desk and XrayKeeper Tunnel lead to their demos", async ({ page }) => {
+  test("Desk, the command line and XrayKeeper Tunnel lead to their demos", async ({ page }) => {
     await open(page, "");
     const ways = page.locator("#ways article");
-    await expect(ways.getByRole("heading")).toHaveText(["Command line", "XrayKeeper Desk", "XrayKeeper Tunnel"]);
-    for (const [index, id] of ["cli", "desk", "phones"].entries()) {
+    await expect(ways.getByRole("heading")).toHaveText(["XrayKeeper Desk", "Command line", "XrayKeeper Tunnel"]);
+    for (const [index, id] of ["desk", "cli", "phones"].entries()) {
       await page.goto("");
       await ways.nth(index).getByRole("link", { name: /^Try/ }).click();
       await expect(page).toHaveURL(new RegExp(`/xraykeeper/demo/#${id}$`));
