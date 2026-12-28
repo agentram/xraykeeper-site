@@ -299,8 +299,9 @@ test.describe("home page", () => {
   test("a table reads as blocks on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, "guides/transports/");
-    const table = page.locator(".table").first();
-    expect(await table.evaluate((frame) => [frame.scrollWidth - frame.clientWidth, getComputedStyle(frame.querySelector("td:nth-child(4)"), "::before").content])).toEqual([0, '"Use case"']);
+    const table = page.locator(".table", { has: page.locator("td:nth-child(4)") }).first();
+    const [wider, label, heading] = await table.evaluate((frame) => [frame.scrollWidth - frame.clientWidth, getComputedStyle(frame.querySelector("td:nth-child(4)"), "::before").content, frame.querySelector("th:nth-child(4)").textContent]);
+    expect([wider, label]).toEqual([0, JSON.stringify(heading)]);
   });
 
   test("a link to a section lands on it", async ({ page }) => {
